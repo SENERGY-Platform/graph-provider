@@ -34,7 +34,7 @@ jobs:
       # check-latest: without it setup-go takes whatever 1.26 patch the
       # runner image has cached, and vulns then fails on a stdlib advisory
       # that a newer patch already fixes (GO-2026-6859, go1.26.10).
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version: '1.27'
           check-latest: true
@@ -113,7 +113,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version: '1.27'
           check-latest: true
