@@ -10,7 +10,7 @@ WORKDIR /go/src/app
 RUN go generate ./...
 RUN CGO_ENABLED=0 go build -o /go/bin/app -ldflags "-X main.version=$VERSION" .
 
-FROM alpine:3.22
+FROM alpine:3.24
 
 RUN apk --no-cache add ca-certificates
 COPY --from=builder /go/bin/app /opt/app
