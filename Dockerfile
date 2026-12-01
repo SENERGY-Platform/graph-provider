@@ -1,4 +1,4 @@
-FROM golang:1.26 AS builder
+FROM golang:1.27 AS builder
 
 # Handed in by .github/workflows/prod.yml as the tag that run created.
 # git describe cannot supply it: CI checks out shallow and without tags.

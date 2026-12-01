@@ -36,7 +36,7 @@ jobs:
       # that a newer patch already fixes (GO-2026-6859, go1.26.10).
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.26'
+          go-version: '1.27'
           check-latest: true
 
       # Not a gate, but the Dockerfile runs it, so a broken generator would
@@ -115,7 +115,7 @@ jobs:
 
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.26'
+          go-version: '1.27'
           check-latest: true
 
       - name: integration suite
