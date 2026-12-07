@@ -3,7 +3,7 @@ module github.com/SENERGY-Platform/graph-provider
 go 1.27
 
 require (
-	github.com/SENERGY-Platform/device-repository/v3 v3.15.2
+	github.com/SENERGY-Platform/device-repository/v3 v3.16.1
 	github.com/SENERGY-Platform/gin-middleware v0.14.5
 	github.com/SENERGY-Platform/go-service-base/config-hdl v1.2.0
 	github.com/SENERGY-Platform/go-service-base/srv-info-hdl v0.2.0
@@ -11,7 +11,7 @@ require (
 	github.com/SENERGY-Platform/models/go v0.0.0-20261124133222-4fa8ec1f8523
 	github.com/SENERGY-Platform/permissions-v2 v1.2.1
 	github.com/SENERGY-Platform/service-commons v0.0.0-20261201094949-965e4db3037c
-	github.com/SENERGY-Platform/timescale-wrapper v0.5.10
+	github.com/SENERGY-Platform/timescale-wrapper v0.5.18
 	github.com/gin-gonic/gin v1.12.0
 	github.com/google/uuid v1.6.0
 	github.com/swaggo/swag v1.16.6
