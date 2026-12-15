@@ -97,6 +97,15 @@ calorific values the dashboard keeps. Not a regression either: before the metada
 of 2026-10 the same value carried no function this service read. A user can move the
 device out of the collector, and a pass leaves it where they put it.
 
+## A device marked no-meter keeps the meter it already has
+
+`einzelfall`, TEHA-175. A device that already has an open link to a meter thing of the
+group, and gets the attribute `graph-provider/no-meter` = `true` afterwards, keeps that
+link. The next pass adds the device as a device node, since the link no longer places it,
+so the device is measured by its node and by the meter until a person ends the link. This
+service ends the link only when the device leaves the group, as for any meter; see
+[reconciliation.md](reconciliation.md).
+
 ## One malformed device type costs a whole batch of readings
 
 Column and service names come from device types and are validated by the timescale

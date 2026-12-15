@@ -235,6 +235,110 @@ func TestADeviceLinkedElsewhereStaysADeviceNode(t *testing.T) {
 	}
 }
 
+// A device marked no-meter is a device node from the start, and gets no meter
+// thing or link; the other devices of the group still get their meters.
+func TestANewDeviceMarkedNoMeterIsADeviceNode(t *testing.T) {
+	h := acmeHarness(t)
+	h.world.markNoMeter("d2")
+	h.mustFull(t)
+
+	graph, _ := h.world.graphOfGroup("/acme")
+	if got := graphs.DeviceIdsIn(graph); len(got) != 1 || got[0] != "d2" {
+		t.Errorf("expected d2 as a device node, got %v", got)
+	}
+	if got := len(h.world.thingList()); got != 1 {
+		t.Errorf("only d1 gets a meter, got %v things", got)
+	}
+	if got := openLinks(h, "d2"); got != 0 {
+		t.Errorf("d2 must have no open link, got %v", got)
+	}
+	if err := graph.Valid(); err != nil {
+		t.Errorf("invalid graph: %v", err)
+	}
+}
+
+// A no-meter device whose link ended has no meter to come back to: it is placed
+// as a device node, and the thing with the ended link stays where it is.
+func TestADeviceMarkedNoMeterWhoseLinkEndedIsADeviceNodeWithoutAMeter(t *testing.T) {
+	h := newHarness(t)
+	h.world.setGroups("/acme")
+	h.world.meter("d1", "Hauptzaehler", 1000, "/acme")
+	h.world.markNoMeter("d1")
+	ended := fixedNow.Add(-time.Hour)
+	h.world.things["m1"] = things.Thing{Id: "m1", Kind: things.KindMeter, Name: "alt", OwnerId: serviceUser,
+		DeviceLinks: []things.Link{{Id: "l", DeviceId: "d1", From: fixedNow.Add(-48 * time.Hour), Until: &ended}}}
+	h.world.thingOrder = append(h.world.thingOrder, "m1")
+	graph := seededGraph("/acme", "acme", "acme")
+	graph.Nodes = append(graph.Nodes, platform.Node{Id: "m1", ResourceType: model.ResourceTypeThing, ResourceId: "m1", Attributes: []platform.Attribute{}})
+	graph.Edges = append(graph.Edges, platform.Edge{Id: "e1", FromNodeId: "m1", ToNodeId: model.RootNodeId, Weight: 100, Attributes: []platform.Attribute{}})
+	h.world.putGraph(graph, "/acme")
+
+	h.mustFull(t)
+	after, _ := h.world.graphOfGroup("/acme")
+	if got := graphs.DeviceIdsIn(after); len(got) != 1 || got[0] != "d1" {
+		t.Errorf("expected d1 as a device node, got %v", got)
+	}
+	if got := len(h.world.thingList()); got != 1 {
+		t.Errorf("no meter may be created for d1, got %v things", got)
+	}
+	if got := len(graphs.ThingIdsIn(after)); got != 1 {
+		t.Errorf("the thing with the ended link stays in the graph, got %v things", got)
+	}
+}
+
+// A no-meter device linked to a thing of the graph is still added as a device
+// node: the link does not place it, and no meter is made for it.
+func TestADeviceMarkedNoMeterLinkedToAThingOfTheGraphIsADeviceNode(t *testing.T) {
+	h := newHarness(t)
+	h.world.setGroups("/acme")
+	h.world.meter("d1", "Hauptzaehler", 1000, "/acme")
+	h.world.markNoMeter("d1")
+	h.world.things["x1"] = things.Thing{Id: "x1", Kind: "", Name: "Heizung", OwnerId: "somebody",
+		DeviceLinks: []things.Link{{Id: "l", DeviceId: "d1", From: fixedNow.Add(-time.Hour)}}}
+	h.world.thingOrder = append(h.world.thingOrder, "x1")
+	graph := seededGraph("/acme", "acme", "acme")
+	graph.Nodes = append(graph.Nodes, platform.Node{Id: "n1", ResourceType: model.ResourceTypeThing, ResourceId: "x1", Attributes: []platform.Attribute{}})
+	graph.Edges = append(graph.Edges, platform.Edge{Id: "e1", FromNodeId: "n1", ToNodeId: model.RootNodeId, Weight: 100, Attributes: []platform.Attribute{}})
+	h.world.putGraph(graph, "/acme")
+
+	h.mustFull(t)
+	after, _ := h.world.graphOfGroup("/acme")
+	if got := graphs.DeviceIdsIn(after); len(got) != 1 || got[0] != "d1" {
+		t.Errorf("expected d1 as a device node next to x1, got %v", got)
+	}
+	if got := len(h.world.thingList()); got != 1 {
+		t.Errorf("no meter may be created for d1, got %v things", got)
+	}
+	if got := h.world.countCalls("SetGraph"); got != 1 {
+		t.Errorf("the device node is an addition to write, got %v writes", got)
+	}
+
+	// The link to x1 must not make x1 a parent: d1 hangs under a node that is
+	// not a thing, and there is no edge from d1 to x1's node.
+	deviceNode := ""
+	for _, node := range after.Nodes {
+		if node.ResourceType == platform.GraphResourceTypeDevice && node.ResourceId == "d1" {
+			deviceNode = node.Id
+		}
+	}
+	if deviceNode == "" {
+		t.Fatalf("no device node for d1 in %+v", after.Nodes)
+	}
+	for _, edge := range after.Edges {
+		if edge.FromNodeId != deviceNode {
+			continue
+		}
+		if edge.ToNodeId == "n1" {
+			t.Errorf("d1 must not be placed under the thing x1, edge %v", edge.Id)
+		}
+		for _, node := range after.Nodes {
+			if node.Id == edge.ToNodeId && node.ResourceType == model.ResourceTypeThing {
+				t.Errorf("d1 placed under thing node %v (%v), want a non-thing parent", node.Id, node.ResourceId)
+			}
+		}
+	}
+}
+
 // Writing the graph fails after the things exist: the next pass finds each
 // thing by its link and uses it, where a second thing would be refused anyway.
 func TestThingsOfAFailedWriteAreAdoptedByTheNextPass(t *testing.T) {

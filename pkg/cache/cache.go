@@ -423,6 +423,7 @@ func toDevice(extended platform.ExtendedDevice, groups []string) model.Device {
 		Groups:       groups,
 		Columns:      []model.CarrierColumn{},
 		Inactive:     isInactive(extended.Attributes),
+		NoMeter:      isNoMeter(extended.Attributes),
 	}
 	// The full device type ships with the device, so naming a carrier costs
 	// no extra request. Without it the columns are simply unknown - better an
@@ -442,6 +443,17 @@ func toDevice(extended platform.ExtendedDevice, groups []string) model.Device {
 func isInactive(attributes []platform.Attribute) bool {
 	for _, attribute := range attributes {
 		if attribute.Key == "inactive" && attribute.Value == "true" {
+			return true
+		}
+	}
+	return false
+}
+
+// isNoMeter reads the attribute that keeps a device from getting a meter thing:
+// key `graph-provider/no-meter`, value `true`, whatever its origin.
+func isNoMeter(attributes []platform.Attribute) bool {
+	for _, attribute := range attributes {
+		if attribute.Key == "graph-provider/no-meter" && attribute.Value == "true" {
 			return true
 		}
 	}

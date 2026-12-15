@@ -164,6 +164,23 @@ live in its v3 module; moving this service over would touch every import for fiv
 requests. `pkg/things` is a client of its own with the fields this service uses, and the
 models module is untouched. Revisit when the service moves to v3 for other reasons.
 
+## A device marked no-meter stays a device node
+
+`einzelfall`, TEHA-175 (2026-12-14). A device with the attribute `graph-provider/no-meter`
+set to `true`, whatever its origin, is never given a meter thing. It is placed as a device
+node while no device node with its id is in the graph. The reason is a wallbox: it stays a
+device node by design (TEHA-175, Ansatz 1), and the vehicles charged at it are consumer
+things, each linked to the wallbox for the period of one charging session.
+
+- **The link does not place the device.** A device with the attribute counts as in the
+  graph only through a device node of its own. A thing of the graph linked to it does not
+  count, so the device is added as a device node even then, and the link stays as it is.
+- **No meter is made, and an existing one is not undone.** A device that already has a
+  meter thing when it gets the attribute keeps its link; see
+  [known-limitations.md](known-limitations.md).
+- **The mark is read, never written.** The attribute is set outside this service, as
+  `inactive` is.
+
 ## Deliberately out of scope
 
 - **Graphs created by users.** The service neither reads nor modifies them. That is a

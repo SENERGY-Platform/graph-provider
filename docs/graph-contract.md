@@ -28,8 +28,10 @@ one:
 - no cycles, no duplicate resource id within a graph;
 - an owner is required;
 - a node of resource type `thing` names a thing that exists, and is never the end node.
-  A device linked to a thing may not be in the same graph as that thing while the link
-  holds.
+  The device repository allows a device linked to a thing to be in the same graph as
+  that thing while the link holds. graph-provider still does not add a device without the
+  attribute `graph-provider/no-meter` whose link points to a thing of the graph; see
+  [Device attributes](#device-attributes-read-by-this-service).
 
 In a tree every node has exactly one parent, so every weight is 100 and the heuristic
 never has to estimate a share.
@@ -101,3 +103,17 @@ unexpected statuscode 400: unable to parse attributes_json:invalid character '%'
 Both are asserted on their own in the integration suite and named in the failure, so a
 later fix on either side shows up as a refuted assumption rather than as a mystery. See
 [testing.md](testing.md).
+
+## Device attributes read by this service
+
+Written by the device's owner, not by this service. It reads them on every device it
+loads, whatever the origin of the attribute:
+
+- **`inactive` = `true`**: the meter is switched off on purpose. A pass never adds such a
+  device to a graph; one already in the graph stays.
+- **`graph-provider/no-meter` = `true`**: the device never gets a meter thing. It is placed
+  as a device node while no device node with its id is in the graph, also when a thing of
+  the graph is linked to it. Links that already exist are not changed.
+
+Only the exact key with the value `true` counts. Any other value leaves the device as it
+would be without the attribute.

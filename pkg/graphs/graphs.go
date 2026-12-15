@@ -508,10 +508,11 @@ type Placed struct {
 // still ahead keeps a device placed. A device with a link that ended and no
 // other place is missing and is placed again, as a new meter.
 //
-// Every kind of thing counts, not only meters. The repository refuses a graph
-// holding a thing together with a device linked to it at the same time, so a
-// device linked to a consumer thing of the graph could not be added as a device
-// node either, and trying would fail every pass.
+// Every kind of thing counts, not only meters: a device with an open link to a
+// consumer thing of the graph is placed through that link. The exception is a
+// device marked no-meter, which counts only with a device node of its own. This
+// function does not read the marks; the caller drops such a device from
+// DeviceIds unless the graph holds its node.
 //
 // A graph without thing nodes costs no request.
 func (this *Store) Placed(ctx context.Context, graph platform.Graph, now time.Time) (Placed, error) {
@@ -563,9 +564,10 @@ type Meters struct {
 	// Created are the ids of the things this call created.
 	Created []string
 
-	// Plain are the devices that cannot become a meter: they are already
-	// linked to a thing this service did not make for this group, and a second
-	// open link for one device is refused. They are placed as device nodes.
+	// Plain are the devices that do not become a meter: they are marked
+	// no-meter, or they are already linked to a thing this service did not make
+	// for this group, and a second open link for one device is refused. They
+	// are placed as device nodes.
 	Plain []string
 }
 
@@ -587,7 +589,8 @@ func PlaceholderThingId(deviceId string) string {
 // shared again, because the earlier pass may have stopped before sharing it.
 //
 // A device with an open link to any other thing is not touched; it is
-// reported in Plain.
+// reported in Plain. So is a device marked no-meter, without a look at its
+// links.
 //
 // Otherwise a meter thing is created, named like the device, owned like the
 // graph by the service user and marked with the group's id, and the device is
@@ -630,6 +633,11 @@ func (this *Store) PlaceMeters(ctx context.Context, group model.Group, devices [
 	for _, device := range sorted {
 		if err := ctx.Err(); err != nil {
 			return result, err
+		}
+		// A device marked no-meter never gets a meter, whatever it is linked to.
+		if device.NoMeter {
+			result.Plain = append(result.Plain, device.Id)
+			continue
 		}
 		existing := openLinks[device.Id]
 		if len(existing) > 0 {

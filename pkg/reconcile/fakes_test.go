@@ -217,6 +217,16 @@ func (this *world) markInactive(id string) {
 	this.devices[id] = device
 }
 
+// markNoMeter gives a device the attribute that keeps it from getting a meter
+// thing.
+func (this *world) markNoMeter(id string) {
+	this.mu.Lock()
+	defer this.mu.Unlock()
+	device := this.devices[id]
+	device.Attributes = append(device.Attributes, platform.Attribute{Key: "graph-provider/no-meter", Value: "true", Origin: "web-ui"})
+	this.devices[id] = device
+}
+
 // removeDevice is a device the repository no longer returns.
 func (this *world) removeDevice(id string) {
 	this.mu.Lock()

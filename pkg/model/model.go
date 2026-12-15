@@ -146,6 +146,12 @@ type Device struct {
 	// meter switched off on purpose. Such a device is never attached to a graph,
 	// so removing it there is final.
 	Inactive bool `json:"inactive"`
+
+	// NoMeter is the device attribute `graph-provider/no-meter` set to `true`,
+	// the mark for a device that is never given a meter thing. Such a device is
+	// placed as a device node while it is missing from the graph, even when a
+	// thing of the graph is linked to it.
+	NoMeter bool `json:"no_meter"`
 }
 
 // HasEnergyFlow reports whether the device measures any carrier at all.

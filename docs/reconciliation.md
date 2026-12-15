@@ -37,19 +37,21 @@ below.
 Both the first graph and a later pass place a device as a meter thing, see
 [design-decisions.md](design-decisions.md). Before the graph is written, per device:
 
-1. One listing of the things linked to the new devices. A device with an open link to a
+1. A device marked `graph-provider/no-meter` = `true` is placed as a device node, without
+   a listing and without a meter. See [graph-contract.md](graph-contract.md).
+2. One listing of the things linked to the other new devices. A device with an open link to a
    meter thing that this service owns and marked with this group's id is **adopted**: that
    is what an earlier pass left behind when it made the thing and failed before the graph
    was written. A second thing for the device would be refused anyway, since the periods
    of one device may not overlap across things. An adopted thing is shared again, the
    earlier pass may have stopped before that.
-2. A device with an open link to any **other** thing cannot get a second one. It is placed
+3. A device with an open link to any **other** thing cannot get a second one. It is placed
    as a device node, as before, and the pass says so at warn.
-3. Otherwise the thing is created (`POST /things`, `kind: meter`, name of the device,
+4. Otherwise the thing is created (`POST /things`, `kind: meter`, name of the device,
    owner the service user), the device linked to it (`POST /things/{id}/device-links`,
    `from` left out, which the repository reads as now) and the thing shared with the
    group. A link that fails takes its thing with it, best effort.
-4. Any failure ends the group's pass before the graph is written. For the first graph
+5. Any failure ends the group's pass before the graph is written. For the first graph
    that matters: it is the one place the whole heuristic runs, and a graph written
    without some devices would have them attached one by one later.
 
@@ -58,9 +60,11 @@ report can still show the graph.
 
 **Which devices count as placed.** A device node, or an open link - open now or still
 ahead - of any thing that has a node in the projection at now. Any kind of thing, not
-only meters: the repository refuses a graph holding a thing together with a device
-linked to it at the same time, so adding such a device as a node would fail on every
-pass. A link that has ended does not count, and its device is placed again as a new
+only meters. The device repository allows a device linked to a thing to be in the same
+graph as that thing, but graph-provider still does not add a device without the
+`no-meter` attribute whose link points to a thing of the graph: such a device counts as
+placed through its link. A device with the attribute counts only with a device node of
+its own. A link that has ended does not count, and its device is placed again as a new
 meter. A graph without thing nodes costs no extra request.
 
 ## Graph exists

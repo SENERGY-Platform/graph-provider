@@ -240,6 +240,48 @@ func TestRefreshDevicesReadsTheInactiveAttribute(t *testing.T) {
 	}
 }
 
+// A device is no-meter only through the attribute `graph-provider/no-meter` set
+// to `true`, whatever its origin.
+func TestRefreshDevicesReadsTheNoMeterAttribute(t *testing.T) {
+	withAttribute := func(id string, attributes ...platform.Attribute) platform.ExtendedDevice {
+		d := device(id, id, "dt1", electricityType("dt1"))
+		d.Attributes = attributes
+		return d
+	}
+	devices := &fakeDevices{all: []platform.ExtendedDevice{
+		withAttribute("set", platform.Attribute{Key: "graph-provider/no-meter", Value: "true", Origin: "web-ui"}),
+		withAttribute("service", platform.Attribute{Key: "graph-provider/no-meter", Value: "true", Origin: "graph-provider"}),
+		withAttribute("unset"),
+		withAttribute("false", platform.Attribute{Key: "graph-provider/no-meter", Value: "false"}),
+		withAttribute("other", platform.Attribute{Key: "no-meter", Value: "true"}),
+	}}
+	perms := &fakePermissions{
+		order: []string{"set", "service", "unset", "false", "other"},
+		resources: map[string]permissions.Resource{
+			"set":     resource("set", map[string]bool{"/acme": true}),
+			"service": resource("service", map[string]bool{"/acme": true}),
+			"unset":   resource("unset", map[string]bool{"/acme": true}),
+			"false":   resource("false", map[string]bool{"/acme": true}),
+			"other":   resource("other", map[string]bool{"/acme": true}),
+		},
+	}
+	c := newTestCache(devices, perms, &fakeGroups{}, nil)
+
+	if err := c.RefreshDevices(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+
+	for id, want := range map[string]bool{"set": true, "service": true, "unset": false, "false": false, "other": false} {
+		got, ok := c.Device(id)
+		if !ok {
+			t.Fatalf("%v missing", id)
+		}
+		if got.NoMeter != want {
+			t.Errorf("device %v: expected NoMeter %v, got %v", id, want, got.NoMeter)
+		}
+	}
+}
+
 func TestRefreshDevicesPagesUntilShortPage(t *testing.T) {
 	all := []platform.ExtendedDevice{}
 	order := []string{}

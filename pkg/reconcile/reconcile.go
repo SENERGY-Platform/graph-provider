@@ -588,6 +588,18 @@ func (this *Reconciler) update(ctx context.Context, group model.Group, devices [
 	for _, id := range placed.DeviceIds {
 		inGraph[id] = true
 	}
+	// A device marked no-meter is in the graph only with a device node of its
+	// own. A link to a thing of the graph does not place it, so it is missing
+	// and is attached below as a device node.
+	nodes := map[string]bool{}
+	for _, id := range graphs.DeviceIdsIn(existing) {
+		nodes[id] = true
+	}
+	for id := range inGraph {
+		if device, ok := this.cache.Device(id); ok && device.NoMeter && !nodes[id] {
+			delete(inGraph, id)
+		}
+	}
 	wanted := map[string]bool{}
 	for _, device := range devices {
 		wanted[device.Id] = true
@@ -898,7 +910,7 @@ func (this *Reconciler) logMeters(group model.Group, graphId string, meters grap
 			"group", group.Path, "graph", graphId, "meters", len(meters.Created))
 	}
 	if len(meters.Plain) > 0 {
-		this.logger.Warn("devices already linked to a thing this service did not make for the group, placed as device nodes",
+		this.logger.Warn("devices placed as device nodes instead of meters: marked no-meter, or linked to a thing this service did not make for the group",
 			"group", group.Path, "graph", graphId, "devices", meters.Plain)
 	}
 }

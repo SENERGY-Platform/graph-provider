@@ -333,7 +333,17 @@ func Attach(graph *models.Graph, device model.Device, readings map[model.Reading
 		placement.Value = value
 		placement.ParentId = rootId
 		placement.Reason = model.PlacedAtRootNothingFits
-		candidate, candidates, found := bestExistingParent(&working, opts, carrier, value, readings, opts.tolerance())
+		// A thing linked to the device being attached is no parent for it. Its
+		// readings are the device's own, so it would always fit and the device
+		// would hang under its own link.
+		parentOpts := opts
+		parentOpts.ThingDevices = map[string]string{}
+		for thingId, deviceId := range opts.ThingDevices {
+			if deviceId != device.Id {
+				parentOpts.ThingDevices[thingId] = deviceId
+			}
+		}
+		candidate, candidates, found := bestExistingParent(&working, parentOpts, carrier, value, readings, opts.tolerance())
 		placement.Candidates = candidates
 		if found {
 			parentId = candidate
