@@ -3,15 +3,15 @@ module github.com/SENERGY-Platform/graph-provider
 go 1.27
 
 require (
-	github.com/SENERGY-Platform/device-repository/v3 v3.15.2
+	github.com/SENERGY-Platform/device-repository/v3 v3.20.0
 	github.com/SENERGY-Platform/gin-middleware v0.14.5
 	github.com/SENERGY-Platform/go-service-base/config-hdl v1.2.0
 	github.com/SENERGY-Platform/go-service-base/srv-info-hdl v0.2.0
 	github.com/SENERGY-Platform/go-service-base/struct-logger v0.8.2
-	github.com/SENERGY-Platform/models/go v0.0.0-20261124133222-4fa8ec1f8523
-	github.com/SENERGY-Platform/permissions-v2 v1.2.1
+	github.com/SENERGY-Platform/models/go v0.0.0-20261210081758-236b35840102
+	github.com/SENERGY-Platform/permissions-v2 v1.3.0
 	github.com/SENERGY-Platform/service-commons v0.0.0-20261201094949-965e4db3037c
-	github.com/SENERGY-Platform/timescale-wrapper v0.5.10
+	github.com/SENERGY-Platform/timescale-wrapper v0.5.21
 	github.com/gin-gonic/gin v1.12.0
 	github.com/google/uuid v1.6.0
 	github.com/swaggo/swag v1.16.6
@@ -119,13 +119,13 @@ require (
 	go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin v0.72.0 // indirect
 	go.opentelemetry.io/contrib/instrumentation/go.mongodb.org/mongo-driver/mongo/otelmongo v0.72.0 // indirect
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.72.0 // indirect
-	go.opentelemetry.io/otel v1.47.0 // indirect
+	go.opentelemetry.io/otel v1.48.0 // indirect
 	go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.47.0 // indirect
 	go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc v1.47.0 // indirect
-	go.opentelemetry.io/otel/log v1.47.0 // indirect
-	go.opentelemetry.io/otel/metric v1.47.0 // indirect
-	go.opentelemetry.io/otel/sdk v1.47.0 // indirect
-	go.opentelemetry.io/otel/trace v1.47.0 // indirect
+	go.opentelemetry.io/otel/log v1.48.0 // indirect
+	go.opentelemetry.io/otel/metric v1.48.0 // indirect
+	go.opentelemetry.io/otel/sdk v1.48.0 // indirect
+	go.opentelemetry.io/otel/trace v1.48.0 // indirect
 	go.opentelemetry.io/proto/otlp v1.11.1 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/arch v0.33.0 // indirect
